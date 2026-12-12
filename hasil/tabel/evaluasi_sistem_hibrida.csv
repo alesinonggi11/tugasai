@@ -1,0 +1,2 @@
+Sistem,Accuracy,Macro Precision,Macro Recall,Macro F1
+Hibrida QDA + MLP + Forward Chaining-CF,0.95,0.9525614604577989,0.9519047619047619,0.9502124893755313

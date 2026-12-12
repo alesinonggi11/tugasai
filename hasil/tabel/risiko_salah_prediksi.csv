@@ -1,0 +1,4 @@
+Aktual,Diprediksi,Jumlah,Persen dari kelas aktual,Arah risiko
+Good,Poor,4,0.014285714285714285,Alarm palsu (air lebih baik dinilai buruk)
+Poor,Excellent,5,0.016666666666666666,BERBAHAYA (air buruk dinilai lebih baik)
+Poor,Good,34,0.11333333333333333,BERBAHAYA (air buruk dinilai lebih baik)

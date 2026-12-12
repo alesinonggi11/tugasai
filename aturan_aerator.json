@@ -1,0 +1,418 @@
+{
+ "_catatan": "Basis aturan Forward Chaining-CF untuk pengendalian aerator. Ambang dan CF aturan adalah nilai awal rancangan, bukan standar baku: verifikasi dengan pustaka/pakar budidaya sebelum dilaporkan. Berkas ini boleh diedit; aplikasi juga menyediakan editor ambang dan CF.",
+ "ambang": {
+  "do_kritis": 3.0,
+  "do_rendah": 4.0,
+  "suhu_maks": 30.0,
+  "ph_min": 6.5,
+  "ph_maks": 8.5,
+  "amonia_tinggi": 0.05,
+  "nitrit_tinggi": 0.5,
+  "h2s_tinggi": 0.02,
+  "bod_tinggi": 6.0,
+  "skor_model_yakin": 0.7
+ },
+ "ambang_aktif": 0.2,
+ "aturan": [
+  {
+   "id": "A1",
+   "tingkat": 1,
+   "jika": {
+    "sensor": "DO(mg/L)",
+    "op": "<",
+    "ambang": "do_kritis"
+   },
+   "maka": "do_kritis",
+   "cf": 0.95,
+   "keterangan": "Oksigen terlarut sangat rendah."
+  },
+  {
+   "id": "A2",
+   "tingkat": 1,
+   "jika": {
+    "dan": [
+     {
+      "sensor": "DO(mg/L)",
+      "op": ">=",
+      "ambang": "do_kritis"
+     },
+     {
+      "sensor": "DO(mg/L)",
+      "op": "<",
+      "ambang": "do_rendah"
+     }
+    ]
+   },
+   "maka": "do_rendah",
+   "cf": 0.85,
+   "keterangan": "Oksigen terlarut rendah."
+  },
+  {
+   "id": "A3",
+   "tingkat": 1,
+   "jika": {
+    "sensor": "Temp",
+    "op": ">",
+    "ambang": "suhu_maks"
+   },
+   "maka": "suhu_tinggi",
+   "cf": 0.8,
+   "keterangan": "Suhu di atas rentang ideal; kelarutan oksigen menurun."
+  },
+  {
+   "id": "A4",
+   "tingkat": 1,
+   "jika": {
+    "atau": [
+     {
+      "sensor": "pH`",
+      "op": "<",
+      "ambang": "ph_min"
+     },
+     {
+      "sensor": "pH`",
+      "op": ">",
+      "ambang": "ph_maks"
+     }
+    ]
+   },
+   "maka": "ph_tidak_ideal",
+   "cf": 0.8,
+   "keterangan": "pH di luar rentang ideal."
+  },
+  {
+   "id": "A5",
+   "tingkat": 1,
+   "jika": {
+    "atau": [
+     {
+      "sensor": "Ammonia (mg L-1 )",
+      "op": ">",
+      "ambang": "amonia_tinggi"
+     },
+     {
+      "sensor": "Nitrite (mg L-1 )",
+      "op": ">",
+      "ambang": "nitrit_tinggi"
+     }
+    ]
+   },
+   "maka": "racun_nitrogen",
+   "cf": 0.85,
+   "keterangan": "Amonia atau nitrit tinggi bersifat toksik bagi ikan."
+  },
+  {
+   "id": "A6",
+   "tingkat": 1,
+   "jika": {
+    "atau": [
+     {
+      "sensor": "H2S (mg L-1 )",
+      "op": ">",
+      "ambang": "h2s_tinggi"
+     },
+     {
+      "sensor": "BOD (mg/L)",
+      "op": ">",
+      "ambang": "bod_tinggi"
+     }
+    ]
+   },
+   "maka": "beban_organik",
+   "cf": 0.8,
+   "keterangan": "H2S atau BOD tinggi menandakan bahan organik menumpuk."
+  },
+  {
+   "id": "A7",
+   "tingkat": 1,
+   "jika": {
+    "model": [
+     "Poor"
+    ]
+   },
+   "maka": "model_poor",
+   "cf": 1.0,
+   "keterangan": "Model hibrida (QDA+MLP) memprediksi Poor; CF premis = skor fusi."
+  },
+  {
+   "id": "A8",
+   "tingkat": 1,
+   "jika": {
+    "model": [
+     "Excellent",
+     "Good"
+    ]
+   },
+   "maka": "model_baik",
+   "cf": 1.0,
+   "keterangan": "Model hibrida memprediksi Excellent/Good; CF premis = jumlah skor kelasnya."
+  },
+  {
+   "id": "A9",
+   "tingkat": 1,
+   "jika": {
+    "model_ragu": "skor_model_yakin"
+   },
+   "maka": "model_tidak_yakin",
+   "cf": 0.9,
+   "keterangan": "Skor tertinggi model di bawah ambang keyakinan."
+  },
+  {
+   "id": "B1",
+   "tingkat": 2,
+   "jika": {
+    "dan": [
+     {
+      "fakta": "suhu_tinggi"
+     },
+     {
+      "fakta": "do_rendah"
+     }
+    ]
+   },
+   "maka": "risiko_hipoksia",
+   "cf": 0.9,
+   "keterangan": "Suhu tinggi dan DO rendah memperbesar risiko kekurangan oksigen."
+  },
+  {
+   "id": "B2",
+   "tingkat": 2,
+   "jika": {
+    "dan": [
+     {
+      "fakta": "beban_organik"
+     },
+     {
+      "fakta": "do_rendah"
+     }
+    ]
+   },
+   "maka": "risiko_hipoksia",
+   "cf": 0.85,
+   "keterangan": "Penguraian bahan organik menghabiskan oksigen."
+  },
+  {
+   "id": "B3",
+   "tingkat": 2,
+   "jika": {
+    "dan": [
+     {
+      "fakta": "model_poor"
+     },
+     {
+      "atau": [
+       {
+        "fakta": "do_rendah"
+       },
+       {
+        "fakta": "do_kritis"
+       }
+      ]
+     }
+    ]
+   },
+   "maka": "risiko_hipoksia",
+   "cf": 0.9,
+   "keterangan": "Model dan sensor sama-sama menunjukkan kondisi buruk dengan DO rendah."
+  },
+  {
+   "id": "B4",
+   "tingkat": 2,
+   "jika": {
+    "dan": [
+     {
+      "fakta": "model_poor"
+     },
+     {
+      "tidak": {
+       "atau": [
+        {
+         "atau": [
+          {
+           "fakta": "do_rendah"
+          },
+          {
+           "fakta": "do_kritis"
+          }
+         ]
+        },
+        {
+         "fakta": "racun_nitrogen"
+        },
+        {
+         "fakta": "ph_tidak_ideal"
+        },
+        {
+         "fakta": "beban_organik"
+        },
+        {
+         "fakta": "suhu_tinggi"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "maka": "model_sensor_berbeda",
+   "cf": 0.8,
+   "keterangan": "Model menilai Poor tetapi aturan sensor tidak menemukan penyebabnya."
+  },
+  {
+   "id": "C1",
+   "tingkat": 3,
+   "jika": {
+    "fakta": "do_kritis"
+   },
+   "maka": "AERATOR_PENUH",
+   "cf": 0.95,
+   "keterangan": "Aturan keselamatan: DO kritis selalu menyalakan aerator penuh, apa pun keluaran model."
+  },
+  {
+   "id": "C2",
+   "tingkat": 3,
+   "jika": {
+    "fakta": "risiko_hipoksia"
+   },
+   "maka": "AERATOR_PENUH",
+   "cf": 0.9,
+   "keterangan": "Risiko hipoksia: aerator penuh."
+  },
+  {
+   "id": "C3",
+   "tingkat": 3,
+   "jika": {
+    "dan": [
+     {
+      "fakta": "do_rendah"
+     },
+     {
+      "tidak": {
+       "fakta": "risiko_hipoksia"
+      }
+     }
+    ]
+   },
+   "maka": "AERATOR_SEDANG",
+   "cf": 0.8,
+   "keterangan": "DO rendah tanpa faktor pemberat: aerator sedang."
+  },
+  {
+   "id": "C4",
+   "tingkat": 3,
+   "jika": {
+    "fakta": "racun_nitrogen"
+   },
+   "maka": "GANTI_AIR",
+   "cf": 0.85,
+   "keterangan": "Amonia/nitrit tinggi: ganti sebagian air."
+  },
+  {
+   "id": "C5",
+   "tingkat": 3,
+   "jika": {
+    "dan": [
+     {
+      "fakta": "racun_nitrogen"
+     },
+     {
+      "fakta": "beban_organik"
+     }
+    ]
+   },
+   "maka": "HENTIKAN_PAKAN",
+   "cf": 0.8,
+   "keterangan": "Racun nitrogen dan bahan organik tinggi: kurangi atau hentikan pakan sementara."
+  },
+  {
+   "id": "C6",
+   "tingkat": 3,
+   "jika": {
+    "fakta": "ph_tidak_ideal"
+   },
+   "maka": "KOREKSI_PH",
+   "cf": 0.75,
+   "keterangan": "pH di luar rentang: periksa dan koreksi sesuai petunjuk teknis."
+  },
+  {
+   "id": "C7",
+   "tingkat": 3,
+   "jika": {
+    "atau": [
+     {
+      "fakta": "model_sensor_berbeda"
+     },
+     {
+      "fakta": "model_tidak_yakin"
+     }
+    ]
+   },
+   "maka": "VERIFIKASI_MANUAL",
+   "cf": 0.85,
+   "keterangan": "Model dan sensor tidak sejalan, atau model ragu: kalibrasi dan ukur ulang."
+  },
+  {
+   "id": "C9",
+   "tingkat": 3,
+   "jika": {
+    "dan": [
+     {
+      "fakta": "model_poor"
+     },
+     {
+      "atau": [
+       {
+        "fakta": "beban_organik"
+       },
+       {
+        "fakta": "suhu_tinggi"
+       }
+      ]
+     },
+     {
+      "tidak": {
+       "atau": [
+        {
+         "fakta": "do_rendah"
+        },
+        {
+         "fakta": "do_kritis"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "maka": "AERATOR_SEDANG",
+   "cf": 0.7,
+   "keterangan": "Model menilai Poor dengan suhu/bahan organik tinggi: aerator sedang sebagai pencegahan meski DO belum rendah."
+  },
+  {
+   "id": "C8",
+   "tingkat": 3,
+   "jika": {
+    "dan": [
+     {
+      "tidak": {
+       "atau": [
+        {
+         "fakta": "do_rendah"
+        },
+        {
+         "fakta": "do_kritis"
+        }
+       ]
+      }
+     },
+     {
+      "tidak": {
+       "fakta": "risiko_hipoksia"
+      }
+     }
+    ]
+   },
+   "maka": "AERATOR_NORMAL",
+   "cf": 0.85,
+   "keterangan": "DO memadai dan tidak ada risiko hipoksia: aerator mengikuti jadwal normal."
+  }
+ ]
+}

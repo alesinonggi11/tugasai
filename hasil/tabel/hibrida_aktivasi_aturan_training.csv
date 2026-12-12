@@ -1,0 +1,9 @@
+,Kondisi,N aktif,N Excellent,N Good,N Poor
+R1,Temp < 25,1386,460,456,470
+R2,Temp > 30,719,0,440,279
+R3,pH < 6.5,770,0,453,317
+R4,pH > 8.5,965,178,443,344
+R5,DO < 4,732,457,0,275
+R6,(Temp < 25 OR Temp > 30) AND DO < 4,451,238,0,213
+R7,(pH < 6.5 OR pH > 8.5) AND DO < 4,263,97,0,166
+R8,(Temp < 25 OR Temp > 30) AND (pH < 6.5 OR pH > 8.5),1538,94,896,548

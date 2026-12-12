@@ -1,0 +1,4 @@
+agregasi,Accuracy (seluruh data),Macro F1 (seluruh data),Macro F1 (subset beraturan),Coverage,Diprediksi Poor
+max,0.537791,0.456751,0.482828,0.90843,0
+mean,0.550872,0.525017,0.558899,0.90843,63
+maxabs,0.561047,0.531729,0.565884,0.90843,50

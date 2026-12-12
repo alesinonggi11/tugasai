@@ -1,0 +1,25 @@
+{
+  "accuracy": 0.95,
+  "macro_precision": 0.9525614604577989,
+  "macro_recall": 0.9519047619047619,
+  "macro_f1": 0.9502124893755313,
+  "test_size": 860,
+  "development_size": 3440,
+  "bobot_fusi": [
+    0.35,
+    0.65,
+    0.0
+  ],
+  "temperature": 0.05,
+  "reg_param_qda": 0.0,
+  "arsitektur_mlp": [
+    128,
+    64
+  ],
+  "kelas": {
+    "0": "Excellent",
+    "1": "Good",
+    "2": "Poor"
+  },
+  "catatan": "Hasil test; FC-CF weight selected by notebook OOF is 0.00."
+}
